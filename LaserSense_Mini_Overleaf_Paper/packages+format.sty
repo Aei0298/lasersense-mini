@@ -1,0 +1,100 @@
+\ProvidesPackage{packages+format} % Package description and version information
+
+\usepackage{titlesec}
+\usepackage{titling}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tocloft}
+\usepackage{multicol,caption}
+\usepackage{lipsum} % For generating example text
+\usepackage[ngerman,english]{babel} % For the languages German and English
+\usepackage{titling} % For subtitles
+\usepackage{graphicx} % For images
+\usepackage{subcaption} % For proper formatting of figure and table captions
+\usepackage{threeparttable} % ''
+\usepackage{csquotes}
+
+% Adjust the spacing between footnotes and the main text
+\setlength{\skip\footins}{20pt} % Here, 20pt is an example value; adjust as needed
+
+\usepackage[utf8]{inputenc} % For text encoding
+\usepackage[T1]{fontenc} % ''
+\usepackage{setspace} % For line spacing
+\usepackage{parskip}  % For justified text and hyphenation
+\usepackage{caption}  % For formatting table and figure captions
+\usepackage{graphicx} % For images
+\usepackage{enumitem} % For control over the layout of enumerate, itemize, and description lists
+\usepackage{lipsum} % For Lorem Ipsum text
+
+\usepackage{amsmath,amssymb} % For displaying mathematical formulas
+\usepackage{changepage} % For adjustwidth
+\usepackage{appendix} % For appendices
+\usepackage{import} % For including files from other directories
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Include references and define citation style
+\usepackage[backend=biber, style=apa]{biblatex}
+\addbibresource{literature.bib}
+%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage[acronym,nonumberlist,nopostdot]{glossaries} % For the list of abbreviations
+% Define abbreviations here
+\newacronym{gcd}{GCD}{Greatest Common Divisor}
+\newacronym{lcm}{LCM}{Least Common Multiple}
+\newacronym{hrpt}{HRPT}{High Resolution Picture Transmission}
+%
+\makeglossaries
+\renewcommand{\acronymname}{List of Abbreviations} % Change the title of the list of abbreviations
+%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% For formatting quotes exceeding 40 words
+\newenvironment{longQuote}{
+	\begin{adjustwidth}{1cm}{1cm}
+		}{%
+	\end{adjustwidth}}
+%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% For font formatting
+\usepackage{sectsty}% Headings
+\allsectionsfont{\fontsize{13.5}{18}\selectfont} % Headings with single line spacing (120% of font size)
+\renewcommand{\footnotesize}{\fontsize{9}{11}\selectfont}% Footnotes
+
+%\usepackage{times} % Font Times New Roman (serif)
+\usepackage[sfdefault,lf]{carlito} % Sans serif font similar to Calibri
+%%%
+
+% Lists and enumerations
+\setlist[itemize]{noitemsep, leftmargin=*, label=\raisebox{0.5ex}{\tiny\textbullet}}
+\setlist[enumerate]{noitemsep, leftmargin=*}
+
+\newenvironment{Figure}
+{\par\medskip\noindent\minipage{\linewidth}}
+{\endminipage\par\medskip}
+\newenvironment{Table}
+{\par\medskip\noindent\minipage{\linewidth}}
+{\endminipage\par\medskip}
+
+% Page size and margins adjustment
+\usepackage[left=2cm, right=2cm, top=2cm, bottom=2cm]{geometry} % For document margins
+
+% Customizing heading styles
+\titleformat{\section}{\normalsize\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+
+% Customizing the table of contents
+\renewcommand{\cfttoctitlefont}{\fontsize{13.5}{16}\selectfont\bfseries}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsecpagefont}{\normalfont}
+
+% Header and footer
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\pagestyle{fancy}
+\renewcommand{\headrulewidth}{0pt}
+
+% Titlepage
+\title{\vspace{-20pt}\textbf{An Example Title of a Bachelor Thesis} \\ \Large An Example Subtitle of a Bachelor Thesis}
+\author{Luca Mustermann (12345) \\ Rhine-Waal University of Applied Sciences \\ \url{example@email.org}}
+\date{\today}
+

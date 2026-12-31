@@ -1,0 +1,155 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage{packages+format} % Original course template formatting
+
+
+\title{\vspace{-16pt}\includegraphics[width=0.47\textwidth]{logo_rhein-waal.jpg}\\[12pt]\textbf{LaserSense Mini}\\[3pt]
+\large Numerical Time-Series Analysis and Sensor Fusion for Simulated Laser Manufacturing Monitoring}
+\author{Your Full Name (Matriculation Number)\\
+Rhine-Waal University of Applied Sciences\\
+Scientific Computing -- WS 2026/27}
+\date{December 2026}
+
+\begin{document}
+\selectlanguage{english}
+
+
+\maketitle
+
+\begin{abstract}
+\noindent
+Monitoring a manufacturing process using noisy sensor measurements is an important numerical data-analysis problem. This paper investigates a simple, entirely synthetic example inspired by optical and acoustic monitoring of laser manufacturing. A normalized periodic process-state signal was generated over 20 seconds and measured by two simulated sensors with different Gaussian noise levels. Five-sample moving-average filters were applied to both signals. The filtered measurements were then combined using equal weights and a numerically optimized weighted average. A bounded scalar optimization minimized mean squared error on the first 70\% of the samples; the remaining 30\% were held out for testing. The optimal weight assigned to the optical sensor was 0.7834, leaving 0.2166 for the acoustic sensor. On the test segment, the optimized fusion achieved a root mean square error of 0.0215, compared with 0.0266 for the filtered optical signal, 0.0489 for the filtered acoustic signal, and 0.0255 for equal-weight fusion. This corresponds to an approximately 19.2\% reduction relative to the optical estimate. The study demonstrates numerical filtering and constrained optimization, but does not validate real laser-process monitoring.
+\end{abstract}
+
+\begin{multicols}{2}
+\renewcommand\contentsname{Table of Contents}
+\tableofcontents
+
+\section{Introduction}
+Reliable process monitoring can support the detection of changes in manufacturing conditions. In laser manufacturing, optical and acoustic measurements may provide complementary information about process behavior. Sensor fusion combines observations from multiple sources to obtain a common estimate \parencite{hall1997fusion}. However, sensor signals can be affected by random measurement noise, so the quality of the combined estimate must be evaluated rather than assumed.
+
+This paper studies a deliberately simple numerical example, referred to as \emph{LaserSense Mini}. Its research question is: \emph{Can a weighted combination of two simulated sensor signals estimate a changing process state more accurately than either individual sensor?} The focus is on scientific computing methods, not on a physically realistic model of laser-material interaction.
+
+\section{Theoretical Background}
+\subsection{Noisy time-series measurements}
+A time series is a sequence of values recorded at successive times. A simulated sensor measurement is modeled as a reference process state plus random error:
+\begin{equation}
+ s(t_i)=x(t_i)+\epsilon_i.
+\end{equation}
+Here, $x(t_i)$ is the known reference value and $\epsilon_i$ is measurement noise. A moving average reduces short-term fluctuations by averaging consecutive readings:
+\begin{equation}
+ \overline{s}_i=\frac{1}{m_i}\sum_{j=0}^{m_i-1}s(t_{i-j}),
+\end{equation}
+where $m_i=\min(5,i+1)$ for a five-sample, trailing window. Because this filter uses past measurements, it may also introduce a delay.
+
+\subsection{Weighted sensor fusion}
+Two filtered, calibrated signals can be combined as
+\begin{equation}
+ \hat{x}_i(w)=w\,\overline{s}_{o,i}+(1-w)\,\overline{s}_{a,i},
+\end{equation}
+where $\overline{s}_{o,i}$ and $\overline{s}_{a,i}$ are filtered optical and acoustic measurements, respectively. The weight $w$ is constrained to $0\leq w\leq 1$.
+
+A suitable weight is found by minimizing training mean squared error (MSE):
+\begin{equation}
+ \min_{0\leq w\leq 1}\;\frac{1}{N_{\mathrm{tr}}}
+ \sum_{i\in\mathrm{train}}\bigl(\hat{x}_i(w)-x_i\bigr)^2.
+\end{equation}
+Estimation quality is reported through root mean square error (RMSE):
+\begin{equation}
+ \mathrm{RMSE}=\sqrt{\frac{1}{N}\sum_{i=1}^{N}(\hat{x}_i-x_i)^2}.
+\end{equation}
+Lower RMSE indicates a smaller error relative to the known synthetic reference.
+
+\section{Methods and Procedure}
+\subsection{Reference signal and sensors}
+The simulation uses a 20-second interval with sampling step $\Delta t=0.1$ s, giving 200 samples at $t_i=0,0.1,\ldots,19.9$ s. The normalized reference state is
+\begin{equation}
+ x(t)=1+0.15\sin(2\pi\,0.1t).
+\end{equation}
+This signal has a baseline of 1, amplitude of 0.15 and period of 10 seconds. It is an illustrative mathematical signal, not a physical laser model.
+
+Two sensors independently measure this same normalized state:
+\begin{align}
+ s_o(t_i)&=x(t_i)+\epsilon_{o,i},\\
+ s_a(t_i)&=x(t_i)+\epsilon_{a,i},
+\end{align}
+with $\epsilon_o\sim\mathcal{N}(0,0.06^2)$ and $\epsilon_a\sim\mathcal{N}(0,0.10^2)$. The larger assumed acoustic noise level makes the second simulated sensor less precise. A fixed random seed of 42 is used for reproducibility.
+
+\begin{Figure}
+ \centering
+ \includegraphics[width=\linewidth]{figures/01_reference_signal.png}
+ \captionof{figure}{Normalized reference process-state signal generated for the synthetic experiment. Source: own simulation.}
+ \label{fig:reference}
+\end{Figure}
+
+\subsection{Filtering, training and optimization}
+Both sensor sequences are smoothed using a five-sample trailing moving average implemented with pandas. The resulting sequences are first fused with equal weights ($w=0.5$). The weight is subsequently optimized using SciPy's bounded scalar minimization method \parencite{virtanen2020scipy}.
+
+The first 140 samples (70\%) form the training segment. The last 60 samples (30\%) are reserved exclusively for evaluation. The four evaluated methods are filtered optical, filtered acoustic, equal-weight fusion, and optimized fusion. Arrays and synthetic measurements were generated using NumPy \parencite{harris2020numpy}; Matplotlib was used for visualization.
+
+\section{Results}
+\subsection{Sensor signals and filtering}
+Both simulated sensor signals follow the periodic reference, but their random fluctuations differ. The acoustic signal shows larger deviations, consistent with the higher noise standard deviation prescribed in the model. The trailing moving average makes both signals smoother, although the filtered curves exhibit residual fluctuations and some delay.
+
+\begin{Figure}
+ \centering
+ \includegraphics[width=\linewidth]{figures/02_optical_sensor.png}
+ \captionof{figure}{Simulated optical measurement and reference. Source: own simulation.}
+ \label{fig:optical}
+\end{Figure}
+
+\begin{Figure}
+ \centering
+ \includegraphics[width=\linewidth]{figures/05_acoustic_moving_average.png}
+ \captionof{figure}{Acoustic measurements before and after five-sample moving-average filtering. Source: own simulation.}
+ \label{fig:acoustic_ma}
+\end{Figure}
+
+\subsection{Fusion and numerical optimization}
+The optimization assigned weight $w=0.7834$ (78.34\%) to the filtered optical signal and $1-w=0.2166$ (21.66\%) to the acoustic signal. The greater optical contribution is consistent with the lower simulated optical noise. Optimized and equal-weight fusion are visually similar, so a separate numerical error comparison is essential.
+
+\begin{Figure}
+ \centering
+ \includegraphics[width=\linewidth]{figures/07_optimized_sensor_fusion.png}
+ \captionof{figure}{Equal-weight and optimized fusion, including the chronological training/test boundary. Source: own simulation.}
+ \label{fig:fusion}
+\end{Figure}
+
+\subsection{Test-set error comparison}
+Table~\ref{tab:rmse} and Figure~\ref{fig:rmse} report RMSE values on the final 60 samples only. The optimized fusion gives the smallest error, 0.0215, compared with 0.0266 for the optical-only estimate. The relative reduction is approximately $100(0.0266-0.0215)/0.0266=19.2\%$. This is an outcome of the chosen synthetic data realization and not a universal advantage of optimized fusion.
+
+\begin{Table}
+ \centering
+ \captionof{table}{RMSE on the held-out test segment (normalized units).}
+ \label{tab:rmse}
+ \small
+ \begin{tabular}{@{}lr@{}}
+ \hline
+ Method & Test RMSE\\
+ \hline
+ Filtered optical & 0.0266\\
+ Filtered acoustic & 0.0489\\
+ Equal-weight fusion & 0.0255\\
+ \textbf{Optimized fusion} & \textbf{0.0215}\\
+ \hline
+ \end{tabular}
+\end{Table}
+
+\begin{Figure}
+ \centering
+ \includegraphics[width=\linewidth]{figures/08_rmse_comparison.png}
+ \captionof{figure}{Comparison of test RMSE across the four estimation methods. Source: own simulation.}
+ \label{fig:rmse}
+\end{Figure}
+
+\section{Discussion}
+The numerical experiment illustrates the potential benefit of combining measurements with different uncertainty levels. However, the two simulated sensors observe the same scalar state, differ only in their random noise levels, and are assumed to be calibrated and synchronized. Their output does not reproduce optical emission, acoustic propagation, or laser-material interaction. The synthetic training reference is also assumed known, unlike an actual monitoring application.
+
+The observed improvement is limited to one random realization and one chronological train/test split. A trailing moving average introduces a lag that could matter when rapid disturbances are monitored. No true defect detection, industrial experiment or generalization to real femtosecond laser processing has been demonstrated.
+
+\section{Conclusion}
+This study implemented a reproducible Python workflow for synthetic manufacturing time-series data, moving-average filtering, and numerical sensor-fusion optimization. With the chosen settings, optimized fusion reduced the test RMSE to 0.0215, outperforming the filtered optical sensor (0.0266), filtered acoustic sensor (0.0489) and equal-weight fusion (0.0255). The work demonstrates scientific computing methods and provides a basis for investigating different noise settings, sensor biases and more realistic process models in future work.
+
+\printbibliography
+
+\end{multicols}
+\end{document}

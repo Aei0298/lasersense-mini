@@ -1,0 +1,153 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+
+% Clean presentation style inspired by the university logo
+\definecolor{HSRWnavy}{RGB}{30,30,83}
+\definecolor{HSRWblue}{RGB}{13,139,204}
+\definecolor{SoftGray}{RGB}{85,91,103}
+\definecolor{PaleBlue}{RGB}{235,246,252}
+
+\setbeamercolor{normal text}{fg=HSRWnavy,bg=white}
+\setbeamercolor{frametitle}{fg=HSRWnavy,bg=white}
+\setbeamercolor{structure}{fg=HSRWblue}
+\setbeamercolor{block title}{fg=HSRWnavy,bg=PaleBlue}
+\setbeamercolor{block body}{fg=HSRWnavy,bg=PaleBlue}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\color{HSRWblue}\small$\bullet$}
+\setbeamertemplate{footline}{%
+  \hfill\color{SoftGray}\scriptsize Scientific Computing $\vert$ LaserSense Mini\hspace{0.35cm}%
+  \insertframenumber/\inserttotalframenumber\hspace{0.40cm}\vspace{0.25cm}}
+\setbeamertemplate{frametitle}{%
+  \vskip0.14cm\insertframetitle\par\vskip0.10cm%
+  {\color{HSRWblue}\rule{\linewidth}{0.8pt}}}
+\setlength{\parskip}{3pt}
+\graphicspath{{figures/}}
+
+\begin{document}
+
+% Slide 1: Title
+\begin{frame}[plain]
+  \centering
+  \vspace{0.18cm}
+  \includegraphics[width=0.37\linewidth]{logo_rhein-waal(1).jpg}
+
+  \vspace{0.40cm}
+  {\color{HSRWnavy}\Huge\bfseries LaserSense Mini}\par
+  \vspace{0.28cm}
+  {\Large Numerical Time-Series Analysis and Sensor Fusion}\par
+  {\large for Simulated Laser Manufacturing Monitoring}\par
+
+  \vspace{0.55cm}
+  {\normalsize Ahmed El-Issaku (35164)}\par
+  {\normalsize Scientific Computing -- WS 2026/27}\par
+  {\small Rhine-Waal University of Applied Sciences}\par
+  \vspace{0.20cm}
+  {\small 17 December 2026}
+\end{frame}
+
+% Slide 2: Question and model
+\begin{frame}{Research question and synthetic model}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Research question}
+        Can two noisy sensor signals provide a better estimate of a changing process state than one sensor alone?
+      \end{block}
+      \vspace{0.15cm}
+      \textbf{Known reference signal}
+      \[
+        x(t)=1+0.15\sin(2\pi\,0.1t)
+      \]
+      \small 20 s of simulated measurements, sampled every 0.1 s (200 samples).
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{01_reference_signal.png}
+      {\scriptsize Illustrative normalized process state, not measured laser data.}
+    \end{column}
+  \end{columns}
+  \vspace{0.06cm}
+  {\small\color{SoftGray} Two synthetic sensors observe this same state with different Gaussian noise levels: optical $\sigma=0.06$ and acoustic $\sigma=0.10$.}
+\end{frame}
+
+% Slide 3: Signal filtering
+\begin{frame}{Time-series analysis: moving averages}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.495\textwidth}
+      \centering
+      \textbf{Optical sensor}\par
+      \includegraphics[width=\linewidth]{04_optical_moving_average.png}
+    \end{column}
+    \begin{column}{0.495\textwidth}
+      \centering
+      \textbf{Acoustic sensor}\par
+      \includegraphics[width=\linewidth]{05_acoustic_moving_average.png}
+    \end{column}
+  \end{columns}
+  \vspace{0.26cm}
+  \begin{block}{Simple numerical method}
+    \small A five-sample trailing moving average reduces short-term fluctuations in both sensor signals, but can introduce a delay.
+  \end{block}
+\end{frame}
+
+% Slide 4: Fusion and optimization
+\begin{frame}{Sensor fusion and numerical optimization}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.43\textwidth}
+      \textbf{Weighted fusion}
+      \[
+        \hat{x}(t)=w s_{\mathrm{opt}}(t)+(1-w)s_{\mathrm{ac}}(t)
+      \]
+      \small Choose $0\leq w\leq 1$ to minimize mean squared error on the \textbf{first 70\%} of samples.
+      \vspace{0.22cm}
+      \begin{block}{Optimized weights}
+        \centering
+        Optical: \textbf{78.34\%}\\[3pt]
+        Acoustic: \textbf{21.66\%}
+      \end{block}
+      \small Last 30\% reserved for testing.
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{07_optimized_sensor_fusion.png}
+      {\scriptsize Dashed line: chronological training/test split.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 5: Results / conclusion
+\begin{frame}{Results and conclusion}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{08_rmse_comparison.png}
+      \vspace{-0.05cm}
+      {\scriptsize RMSE on the 60 held-out test samples.}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \small
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        Method & Test RMSE\\
+        \midrule
+        Filtered optical & 0.0266\\
+        Filtered acoustic & 0.0489\\
+        Equal-weight fusion & 0.0255\\
+        \textbf{Optimized fusion} & \textbf{0.0215}\\
+        \bottomrule
+      \end{tabular}
+      \vspace{0.25cm}
+      \begin{block}{Key finding}
+        \small Optimized fusion gave about \textbf{19.2\% lower RMSE} than the filtered optical signal in this experiment.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.12cm}
+  {\scriptsize\color{SoftGray} Limitation: synthetic, calibrated signals and a single random realization; no real laser-process validation.}
+\end{frame}
+
+\end{document}
